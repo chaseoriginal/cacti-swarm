@@ -31,7 +31,7 @@ services:
         constraints:
         - node.labels.deployment.target.cacti == true
       restart_policy:
-        condition: on-failure
+        condition: any
     links:
     - db
   db:
@@ -76,7 +76,7 @@ services:
         constraints:
         - node.labels.deployment.target.cacti == true
       restart_policy:
-        condition: on-failure
+        condition: any
 volumes:
   cacti-swarm_cacti-db:
     name: cacti-swarm_cacti-db
