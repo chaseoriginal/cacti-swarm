@@ -8,10 +8,7 @@ services:
     - DB_NAME=cacti_master
     - DB_USER=cactiuser
     - DB_PASS=${DB_PASS}
-    # The db service's Swarm DNS name. `catcidb` only existed because of the
-    # Compose `links:` alias, which Swarm ignores - so the app could never
-    # resolve its database and every request fell through to the installer.
-    - DB_HOST=cacti-swarm_db
+    - DB_HOST=catcidb
     - DB_PORT=3306
     - DB_ROOT_PASS=${DB_ROOT_PASS}
     - INITIALIZE_DB=1
@@ -35,13 +32,22 @@ services:
         - node.labels.deployment.target.cacti == true
       restart_policy:
         condition: any
-    depends_on:
+    links:
     - db
   db:
     image: mariadb:10.3.39
     container_name: ${db_container}
     domainname: ${domainname}
     hostname: ${DB_HOST}
+    networks:
+      default:
+        aliases:
+        # config.php hard-codes $database_hostname='catcidb' (it is written
+        # from a template only on first install and then persists in the
+        # cacti-data volume), so the db service must answer to that name.
+        # Swarm ignores Compose `links:` aliases, so declare it explicitly
+        # - without this the app cannot resolve its database at all.
+        - catcidb
     command:
     - mysqld
     - --character-set-server=utf8mb4
